@@ -31,10 +31,10 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-    console.error(err);
     const status = err.status || 500;
+    if (status >= 500) console.error(err);
     res.status(status).json({
-        error: status === 500 ? "Internal Server Error" : err.message,
+        error: err.expose ? err.message : "Internal Server Error",
     });
 });
 

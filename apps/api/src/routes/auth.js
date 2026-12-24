@@ -46,10 +46,10 @@ router.post("/signup", async (req, res) => {
 
   //Hash the password (10 = salt rounds / cost factor)
   const passwordHash = await bcrypt.hash(password, 10);
-  //Save to Postgres and use 'select' so passwordHash is Never returned!
 
   let user;
   try {
+    //Save to Postgres and use 'select' so passwordHash is Never returned!
     user = await prisma.user.create({
       data: { email, name, passwordHash },
       select: { id: true, email: true, name: true, createdAt: true },
