@@ -1,6 +1,6 @@
 import express from "express";
+import authRouter from "./routes/auth.js";
 const app = express();
-app.use(express.json());
 
 // request logger
 app.use((req, res, next)=>{
@@ -13,11 +13,15 @@ app.use((req, res, next)=>{
     next();
 });
 
+app.use(express.json());
+
 app.get("/health", (req, res) =>{
     res.status(200).json({ status: "ok", 
         uptime: process.uptime(), 
         timestamp: new Date().toISOString() });
 });
+
+app.use("/auth", authRouter);
 
 app.use((req, res) => {
     res.status(404).json({
