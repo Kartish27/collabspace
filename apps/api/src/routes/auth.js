@@ -5,6 +5,8 @@ import { z } from "zod";
 import prisma from "../lib/prisma.js";
 import { Prisma } from "@prisma/client";
 import { formatZodError } from "../lib/validation.js";
+import { requireAuth } from "../middleware/requireAuth.js";
+
 
 // Compared against when the user doesn't exist, so response time is the same either way
 const DUMMY_HASH = await bcrypt.hash("dummy-password-for-timing", 10);
@@ -93,6 +95,19 @@ router.post("/login", async (req, res) => {
     user: { id: user.id, email: user.email, name: user.name },
     token,
   });
+});
+
+router.get("/me", requireAuth, async (req,res) => {
+  const user = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    select: { id: true, email: true, name: true, createdAt: true },
+  })
+
+  if(!user){
+    return res.status(401).json({ error: "User no longer exists" });
+  }
+
+  return res.json({user});
 });
 
 export default router;
