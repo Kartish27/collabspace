@@ -1,5 +1,7 @@
 import express from "express";
 import authRouter from "./routes/auth.js";
+import workspacesRouter from "./routes/workspaces.js";
+import { requireAuth } from "./middleware/requireAuth.js";
 const app = express();
 
 // request logger
@@ -22,6 +24,7 @@ app.get("/health", (req, res) =>{
 });
 
 app.use("/auth", authRouter);
+app.use("/workspaces", requireAuth, workspacesRouter);
 
 app.use((req, res) => {
     res.status(404).json({
