@@ -3,3 +3,7 @@ node_modules
 .env
 
 /src/generated/prisma
+
+# Personal learning notes (not part of the project)
+/learn/
+/tests/

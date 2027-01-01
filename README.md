@@ -15,7 +15,7 @@ A real-time collaborative workspace (mini Notion) with AI-powered semantic searc
 | Layer | Tech |
 |---|---|
 | Frontend | Next.js, TypeScript, Tailwind CSS |
-| API | Node.js, Express, Java, migrating to TypeScript [Script, Prisma, Zod |
+| API | Node.js, Express, JavaScript, migrating to TypeScript, Prisma, Zod |
 | Database | PostgreSQL (+ pgvector) |
 | Cache / Queue | Redis, BullMQ |
 | ML Service | Python, FastAPI, sentence-transformers |
