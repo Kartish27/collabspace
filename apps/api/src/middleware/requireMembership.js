@@ -2,11 +2,11 @@ import prisma from "../lib/prisma.js";
 
 const ROLE_RANK = { VIEWER: 1, EDITOR: 2, OWNER: 3 };
 
-export function requireMembership(minRole = "VIEWER") {
+export function requireMembership(minRole = "VIEWER", paramName = "id") {
     return async (req, res, next) => {
         const membership = await prisma.membership.findUnique({
             where: {
-                userId_workspaceId: { userId: req.user.id, workspaceId: req.params.id }, 
+                userId_workspaceId: { userId: req.user.id, workspaceId: req.params[paramName]}, 
             },
         });
 
