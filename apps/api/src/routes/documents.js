@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma.js";
 import { formatZodError } from "../lib/validation.js";
 import { requireMembership } from "../middleware/requireMembership.js";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 const router = Router({ mergeParams: true });
 
@@ -92,7 +93,53 @@ router.get("/:docId", requireMembership("VIEWER", "workspaceId"), async (req, re
 });
 
 router.patch("/:docId", requireMembership("EDITOR", "workspaceId"), async (req, res) => {
-    
-})
+    const parsed = updateDocSchema.safeParse(req.body ?? {});
+    if(!parsed.success) {
+        return res.status(400).json({
+            error: "Validation failed!",
+            details: formatZodError(parsed.error),
+        });
+    }
+    let document;
+    try {document = await prisma.document.update({
+        where: {
+            id: req.params.docId,
+            workspaceId: req.params.workspaceId,
+        },
+        data: parsed.data,
+        select: {
+            id: true,
+            title: true,
+            content: true,
+            workspaceId: true,
+            createdAt: true,
+            updatedAt: true,
+            author: { select: {id: true, name: true} },
+        },
+    }); 
+    } catch (err) {
+        if(err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
+            return res.status(404).json({ error: "Document not found" });
+        }
+        throw err;
+    }
+    return res.json({ document });
+});
+
+router.delete("/:docId", requireMembership("EDITOR", "workspaceId"), async (req,res) => {
+    try{
+    const document = await prisma.document.delete({ where: {
+        id: req.params.docId,
+        workspaceId: req.params.workspaceId
+    } });
+    res.status(204).end();
+
+    } catch (error) {
+        if(error instanceof PrismaClientKnownRequestError && error.code === 'P2025'){
+            return res.status(404).json({ error: "Document not found" });
+        }
+        throw error;
+    }
+});
 
 export default router;
